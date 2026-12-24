@@ -1,0 +1,43 @@
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+target/
+build/
+.gradle/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node.js / React
+node_modules/
+dist/
+npm-debug.log*
+
+# React Native / Expo
+.expo/
+.expo-shared/
+
+# Android
+local.properties
+*.apk
+*.aab
+.cxx/
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/

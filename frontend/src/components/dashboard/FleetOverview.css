@@ -1,0 +1,467 @@
+
+.vg-fleet-section {
+  width: 100%;
+  margin-top: 34px;
+}
+
+.vg-fleet-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.vg-fleet-heading h2 {
+  color: var(--vg-text);
+  font-size: 21px;
+  font-weight: 650;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.vg-fleet-heading p {
+  color: var(--vg-muted);
+  font-size: 12px;
+  margin: 7px 0 0;
+}
+
+.vg-fleet-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  color: #0d1c15;
+  background: var(--vg-accent);
+  border: 1px solid var(--vg-accent);
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.vg-fleet-action:hover {
+  background: #56d9aa;
+}
+
+.vg-fleet-panel {
+  width: 100%;
+  background: var(--vg-card);
+  border: 1px solid var(--vg-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.vg-fleet-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--vg-border);
+}
+
+.vg-fleet-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vg-fleet-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  color: var(--vg-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vg-fleet-filter:hover {
+  color: var(--vg-text);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.vg-fleet-filter.active {
+  color: var(--vg-accent);
+  background: rgba(57, 201, 149, 0.09);
+  border-color: rgba(57, 201, 149, 0.2);
+}
+
+.vg-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  background: rgba(57, 201, 149, 0.15);
+  border-radius: 4px;
+  font-size: 9px;
+}
+
+.vg-fleet-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.vg-fleet-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 205px;
+  padding: 8px 10px;
+  color: var(--vg-muted);
+  background: #151f19;
+  border: 1px solid var(--vg-border);
+  border-radius: 6px;
+}
+
+.vg-fleet-search:focus-within {
+  border-color: rgba(57, 201, 149, 0.55);
+}
+
+.vg-fleet-search input {
+  width: 100%;
+  min-width: 0;
+  color: var(--vg-text);
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.vg-fleet-search input::placeholder {
+  color: #718078;
+}
+
+.vg-fleet-icon-button,
+.vg-vehicle-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--vg-muted);
+  background: transparent;
+  border: 1px solid var(--vg-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vg-fleet-icon-button:hover,
+.vg-vehicle-menu:hover {
+  color: var(--vg-accent);
+  border-color: var(--vg-accent);
+}
+
+.vg-fleet-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.vg-fleet-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.vg-fleet-table thead {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.vg-fleet-table th {
+  padding: 13px 18px;
+  color: #829087;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--vg-border);
+}
+
+.vg-fleet-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(44, 59, 50, 0.55);
+  color: var(--vg-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vg-fleet-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.vg-fleet-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.vg-fleet-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.vg-vehicle-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.vg-vehicle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--vg-accent);
+  background: rgba(57, 201, 149, 0.09);
+  border-radius: 8px;
+}
+
+.vg-vehicle-cell strong,
+.vg-vehicle-cell span,
+.vg-vehicle-cell small {
+  display: block;
+}
+
+.vg-vehicle-cell strong {
+  color: var(--vg-text);
+  font-size: 11px;
+  font-weight: 650;
+  margin-bottom: 3px;
+}
+
+.vg-vehicle-cell span {
+  color: #c0ccc4;
+  font-size: 10px;
+}
+
+.vg-vehicle-cell small {
+  color: #718078;
+  font-size: 9px;
+  margin-top: 3px;
+}
+
+.vg-vehicle-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 550;
+}
+
+.vg-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.vg-vehicle-status.active {
+  color: #65d9aa;
+  background: rgba(57, 201, 149, 0.1);
+}
+
+.vg-vehicle-status.active .vg-status-dot {
+  background: #39c995;
+}
+
+.vg-vehicle-status.charging {
+  color: #75baf3;
+  background: rgba(80, 155, 225, 0.1);
+}
+
+.vg-vehicle-status.charging .vg-status-dot {
+  background: #65b8f2;
+}
+
+.vg-vehicle-status.low-battery {
+  color: #ff8585;
+  background: rgba(239, 83, 83, 0.1);
+}
+
+.vg-vehicle-status.low-battery .vg-status-dot {
+  background: #ef5353;
+}
+
+.vg-vehicle-status.maintenance {
+  color: #e8b968;
+  background: rgba(224, 166, 76, 0.1);
+}
+
+.vg-vehicle-status.maintenance .vg-status-dot {
+  background: #e0a64c;
+}
+
+.vg-battery-cell {
+  width: 105px;
+}
+
+.vg-battery-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  color: var(--vg-muted);
+}
+
+.vg-battery-label strong {
+  color: var(--vg-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.vg-battery-track {
+  width: 100%;
+  height: 4px;
+  background: #35443b;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.vg-battery-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.vg-battery-fill.good {
+  background: #39c995;
+}
+
+.vg-battery-fill.medium {
+  background: #e0a64c;
+}
+
+.vg-battery-fill.low {
+  background: #ef5353;
+}
+
+.vg-location-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.vg-location-cell svg {
+  color: #718078;
+  flex-shrink: 0;
+}
+
+.vg-updated-time {
+  color: #8c9a91;
+  font-size: 10px;
+}
+
+.vg-vehicle-menu {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+}
+
+.vg-fleet-empty {
+  padding: 35px !important;
+  color: var(--vg-muted) !important;
+  text-align: center;
+}
+
+.vg-fleet-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--vg-border);
+  color: var(--vg-muted);
+  font-size: 10px;
+}
+
+.vg-fleet-pagination strong {
+  color: var(--vg-text);
+  font-weight: 600;
+}
+
+.vg-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vg-pagination-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  color: var(--vg-text);
+  background: transparent;
+  border: 1px solid var(--vg-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.vg-pagination-controls button:hover:not(:disabled) {
+  color: var(--vg-accent);
+  border-color: var(--vg-accent);
+}
+
+.vg-pagination-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.vg-pagination-controls span {
+  color: var(--vg-muted);
+  font-size: 10px;
+  min-width: 25px;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .vg-fleet-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vg-fleet-tools {
+    width: 100%;
+  }
+
+  .vg-fleet-search {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .vg-fleet-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vg-fleet-action {
+    align-self: flex-start;
+  }
+
+  .vg-fleet-toolbar {
+    padding: 14px;
+  }
+
+  .vg-fleet-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px;
+  }
+}

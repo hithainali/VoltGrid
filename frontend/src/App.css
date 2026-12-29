@@ -1,0 +1,19 @@
+
+.vg-app {
+  min-height: 100vh;
+  color: var(--vg-text);
+  background: var(--vg-bg);
+}
+
+.vg-main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 34px 32px;
+}
+
+@media (max-width: 600px) {
+  .vg-main-content {
+    padding: 24px 16px;
+  }
+}

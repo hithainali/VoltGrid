@@ -1,0 +1,241 @@
+
+.vg-analytics {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  margin-top: 38px;
+}
+
+.vg-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.vg-section-eyebrow {
+  margin: 0 0 8px;
+  color: #39C995;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.vg-section-heading h2 {
+  margin: 0;
+  color: #EDF5EF;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+
+.vg-section-subtitle {
+  margin: 7px 0 0;
+  color: #84988C;
+  font-size: 12px;
+}
+
+.vg-analytics-range {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  background: #1B2721;
+  border: 1px solid #2C3B32;
+  border-radius: 8px;
+}
+
+.vg-analytics-range button {
+  padding: 7px 12px;
+  color: #84988C;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.vg-analytics-range button:hover {
+  color: #EDF5EF;
+}
+
+.vg-analytics-range button.active {
+  color: #092016;
+  background: #39C995;
+}
+
+.vg-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.vg-chart-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px;
+  background: #1B2721;
+  border: 1px solid #2C3B32;
+  border-radius: 11px;
+}
+
+.vg-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vg-chart-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vg-chart-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+}
+
+.fleet-chart-icon {
+  color: #39C995;
+  background: rgba(57, 201, 149, 0.12);
+}
+
+.energy-chart-icon {
+  color: #55B8E8;
+  background: rgba(85, 184, 232, 0.12);
+}
+
+.vg-chart-title-group h3 {
+  margin: 0;
+  color: #EAF2ED;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vg-chart-title-group p {
+  margin: 5px 0 0;
+  color: #84988C;
+  font-size: 10px;
+}
+
+.vg-chart-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #84988C;
+  background: transparent;
+  border: 1px solid #2C3B32;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.vg-chart-menu:hover {
+  color: #EDF5EF;
+  background: #26352D;
+}
+
+.vg-chart-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.vg-chart-summary strong {
+  color: #EDF5EF;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+}
+
+.vg-chart-positive {
+  color: #39C995;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.vg-chart-summary > span:last-child {
+  color: #71857A;
+  font-size: 10px;
+}
+
+.vg-chart-container {
+  width: 100%;
+  height: 220px;
+  margin-top: 12px;
+}
+
+.vg-chart-tooltip {
+  padding: 10px 13px;
+  background: #26352D;
+  border: 1px solid #405447;
+  border-radius: 7px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.vg-chart-tooltip p {
+  margin: 0 0 5px;
+  color: #A5B6AA;
+  font-size: 10px;
+}
+
+.vg-chart-tooltip strong {
+  color: #EDF5EF;
+  font-size: 13px;
+}
+
+.vg-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #84988C;
+  font-size: 10px;
+}
+
+.vg-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.fleet-dot {
+  background: #39C995;
+}
+
+.energy-dot {
+  background: #55B8E8;
+}
+
+@media (max-width: 900px) {
+  .vg-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .vg-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vg-chart-card {
+    padding: 17px;
+  }
+
+  .vg-chart-container {
+    height: 190px;
+  }
+}

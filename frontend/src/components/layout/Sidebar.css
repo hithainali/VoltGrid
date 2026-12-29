@@ -1,0 +1,392 @@
+
+.vg-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  display: flex;
+  flex: 0 0 76px;
+  flex-direction: column;
+  width: 76px;
+  height: 100vh;
+  min-height: 100vh;
+  padding: 22px 12px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: #e8f1ed;
+  background: #101a16;
+  border-right: 1px solid #26372f;
+  transition: width 220ms ease, flex-basis 220ms ease;
+}
+
+.vg-sidebar--expanded {
+  flex-basis: 248px;
+  width: 248px;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+.vg-sidebar-brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin-bottom: 42px;
+  white-space: nowrap;
+}
+
+.vg-brand-mark {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: #071a11;
+  background: #43c99a;
+  border-radius: 11px;
+}
+
+.vg-brand-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.vg-brand-copy strong {
+  color: #f0f6f2;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+
+.vg-brand-copy span {
+  color: #81958a;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.vg-sidebar--collapsed .vg-brand-copy {
+  display: none;
+}
+
+.vg-sidebar-toggle,
+.vg-sidebar-close {
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #92a69a;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.vg-sidebar-toggle:hover,
+.vg-sidebar-close:hover {
+  color: #ffffff;
+  background: #202e27;
+  border-color: #30443a;
+}
+
+.vg-sidebar--collapsed .vg-sidebar-brand {
+  justify-content: center;
+}
+
+.vg-sidebar-close {
+  display: none;
+}
+
+.vg-sidebar-section-label {
+  margin: 0 0 12px 10px;
+  color: #71867a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  white-space: nowrap;
+}
+
+.vg-sidebar--collapsed .vg-sidebar-section-label {
+  margin-left: 0;
+  text-align: center;
+  font-size: 0;
+}
+
+.vg-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vg-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  gap: 14px;
+  padding: 0 12px;
+  color: #9aada2;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.vg-nav-item svg {
+  flex: 0 0 20px;
+  color: #91a599;
+}
+
+.vg-nav-item span:first-of-type {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.vg-nav-item:hover {
+  color: #f0f7f3;
+  background: #1b2a22;
+}
+
+.vg-nav-item:hover svg {
+  color: #d0e8da;
+}
+
+.vg-nav-item.is-active {
+  color: #60dcb0;
+  background: #1b3026;
+  border-color: #294c3a;
+}
+
+.vg-nav-item.is-active svg {
+  color: #55d5a4;
+}
+
+.vg-nav-indicator {
+  position: absolute;
+  top: 10px;
+  right: -1px;
+  width: 3px;
+  height: 24px;
+  background: #43c99a;
+  border-radius: 3px 0 0 3px;
+}
+
+.vg-sidebar--collapsed .vg-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.vg-sidebar--collapsed .vg-nav-item span {
+  display: none;
+}
+
+.vg-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.vg-system-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  padding: 0 10px;
+  color: #a6b9ad;
+  background: #17251d;
+  border: 1px solid #293b30;
+  border-radius: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vg-system-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  background: #48cf99;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(72, 207, 153, 0.12);
+}
+
+.vg-sidebar--collapsed .vg-system-status {
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+.vg-sidebar--collapsed .vg-system-status span:last-child {
+  display: none;
+}
+
+.vg-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 9px 3px 0;
+  border-top: 1px solid #293a31;
+  white-space: nowrap;
+}
+
+.vg-profile-avatar {
+  display: flex;
+  flex: 0 0 35px;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  color: #092016;
+  background: #70dcb0;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.vg-profile-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.vg-profile-copy strong {
+  overflow: hidden;
+  color: #e6f0e9;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.vg-profile-copy span {
+  color: #8da195;
+  font-size: 10px;
+}
+
+.vg-profile-chevron {
+  color: #82968a;
+}
+
+.vg-sidebar--collapsed .vg-sidebar-profile {
+  justify-content: center;
+}
+
+.vg-sidebar--collapsed .vg-profile-copy,
+.vg-sidebar--collapsed .vg-profile-chevron {
+  display: none;
+}
+
+/* Main workspace adapts to sidebar width */
+
+.app-shell {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.main-content {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+/* Mobile navigation */
+
+.vg-sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .vg-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 300;
+    width: 270px;
+    max-width: 85vw;
+    height: 100dvh;
+    min-height: 0;
+    padding: 22px 15px 16px;
+    flex-basis: 270px;
+    transform: translateX(-100%);
+    transition: transform 220ms ease;
+    box-shadow: 12px 0 35px rgba(0, 0, 0, 0.25);
+  }
+
+  .vg-sidebar--open {
+    transform: translateX(0);
+  }
+
+  .vg-sidebar .vg-brand-copy,
+  .vg-sidebar .vg-sidebar-section-label,
+  .vg-sidebar .vg-nav-item span,
+  .vg-sidebar .vg-system-status span:last-child,
+  .vg-sidebar .vg-profile-copy,
+  .vg-sidebar .vg-profile-chevron {
+    display: flex;
+  }
+
+  .vg-sidebar .vg-sidebar-brand {
+    justify-content: flex-start;
+  }
+
+  .vg-sidebar .vg-sidebar-toggle {
+    display: none;
+  }
+
+  .vg-sidebar .vg-sidebar-close {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .vg-sidebar .vg-nav-item {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .vg-sidebar .vg-system-status {
+    justify-content: flex-start;
+    padding: 0 10px;
+    background: #17251d;
+    border-color: #293b30;
+  }
+
+  .vg-sidebar .vg-sidebar-profile {
+    justify-content: flex-start;
+  }
+
+  .vg-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.58);
+    border: 0;
+    cursor: pointer;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+}

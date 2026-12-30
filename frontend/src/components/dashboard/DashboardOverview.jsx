@@ -1,55 +1,39 @@
 
+import { useEffect, useState } from 'react';
 import {
   Truck,
   BatteryCharging,
   Package,
   Wrench,
-  ArrowUpRight,
-  ArrowDownRight,
   Plus,
   CalendarDays,
 } from 'lucide-react';
 
+import { api } from '../../services/api';
 import './DashboardOverview.css';
 
-const KPI_DATA = [
+const KPI_CONFIG = [
   {
     id: 'fleet',
     title: 'Total Vehicles',
-    value: '248',
-    change: '+12.5%',
-    description: 'Compared to last month',
-    trend: 'up',
     icon: Truck,
     iconClass: 'fleet',
   },
   {
-    id: 'battery',
+    id: 'active',
     title: 'Active Vehicles',
-    value: '186',
-    change: '+8.2%',
-    description: 'Compared to last month',
-    trend: 'up',
     icon: BatteryCharging,
     iconClass: 'active',
   },
   {
     id: 'inventory',
     title: 'Inventory Items',
-    value: '1,429',
-    change: '-2.4%',
-    description: 'Compared to last month',
-    trend: 'down',
     icon: Package,
     iconClass: 'inventory',
   },
   {
     id: 'maintenance',
     title: 'Pending Maintenance',
-    value: '14',
-    change: '-5.1%',
-    description: 'Compared to last month',
-    trend: 'up',
     icon: Wrench,
     iconClass: 'maintenance',
   },
@@ -71,6 +55,52 @@ const QUICK_ACTIONS = [
 ];
 
 function DashboardOverview() {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    Promise.all([
+      api.getVehicles(),
+      api.getInventory(),
+      api.getMaintenance(),
+    ])
+      .then(([vehicles, inventory, maintenance]) => {
+        if (!isMounted) return;
+
+        setStats({
+          fleet: vehicles.length,
+          active: vehicles.filter(
+            (vehicle) =>
+              vehicle.status === 'AVAILABLE' ||
+              vehicle.status === 'IN_USE'
+          ).length,
+          inventory: inventory.length,
+          maintenance: maintenance.filter(
+            (record) =>
+              record.status === 'SCHEDULED' ||
+              record.status === 'IN_PROGRESS'
+          ).length,
+        });
+      })
+      .catch(() => {
+        if (isMounted) {
+          setError('Unable to load dashboard statistics.');
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const currentDate = new Date();
 
   const formattedDate = currentDate.toLocaleDateString('en-IN', {
@@ -103,10 +133,8 @@ function DashboardOverview() {
       </div>
 
       <div className="vg-kpi-grid">
-        {KPI_DATA.map((item) => {
+        {KPI_CONFIG.map((item) => {
           const Icon = item.icon;
-          const TrendIcon =
-            item.trend === 'up' ? ArrowUpRight : ArrowDownRight;
 
           return (
             <article className="vg-kpi-card" key={item.id}>
@@ -120,23 +148,24 @@ function DashboardOverview() {
 
               <div className="vg-kpi-details">
                 <p className="vg-kpi-title">{item.title}</p>
-                <h3>{item.value}</h3>
+                <h3>
+                  {loading ? '—' : error ? '—' : stats[item.id]}
+                </h3>
               </div>
 
               <div className="vg-kpi-footer">
-                <span className={`vg-kpi-change ${item.trend}`}>
-                  <TrendIcon size={14} />
-                  {item.change}
-                </span>
-
                 <span className="vg-kpi-description">
-                  {item.description}
+                  {error ? 'Data unavailable' : 'Live backend data'}
                 </span>
               </div>
             </article>
           );
         })}
       </div>
+
+      {error && (
+        <p role="alert">{error}</p>
+      )}
 
       <div className="vg-quick-actions">
         <div className="vg-quick-actions-heading">

@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Wrench,
   CalendarDays,
@@ -12,75 +11,35 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 
+import { api } from '../../services/api';
 import './MaintenanceOverview.css';
 
-const MAINTENANCE_RECORDS = [
-  {
-    id: 'MNT-2041',
-    vehicle: 'VG-031',
-    model: 'Euler HiLoad EV',
-    task: 'Brake System Inspection',
-    date: '29 Dec 2026',
-    priority: 'High',
-    status: 'Overdue',
-    technician: 'Arun Kumar',
-  },
-  {
-    id: 'MNT-2042',
-    vehicle: 'VG-087',
-    model: 'Mahindra Zor Grand',
-    task: 'Battery Health Check',
-    date: '30 Dec 2026',
-    priority: 'Medium',
-    status: 'Scheduled',
-    technician: 'Rahul Das',
-  },
-  {
-    id: 'MNT-2043',
-    vehicle: 'VG-104',
-    model: 'Tata Ace EV',
-    task: 'Tyre Replacement',
-    date: '30 Dec 2026',
-    priority: 'High',
-    status: 'In Progress',
-    technician: 'Sanjay Nair',
-  },
-  {
-    id: 'MNT-2044',
-    vehicle: 'VG-116',
-    model: 'Piaggio Ape E-Xtra',
-    task: 'Routine Maintenance',
-    date: '31 Dec 2026',
-    priority: 'Low',
-    status: 'Scheduled',
-    technician: 'Arun Kumar',
-  },
-  {
-    id: 'MNT-2045',
-    vehicle: 'VG-092',
-    model: 'Tata Ace EV',
-    task: 'Motor Controller Check',
-    date: '27 Dec 2026',
-    priority: 'Medium',
-    status: 'Completed',
-    technician: 'Rahul Das',
-  },
-  {
-    id: 'MNT-2046',
-    vehicle: 'VG-087',
-    model: 'Mahindra Zor Grand',
-    task: 'Charging Port Inspection',
-    date: '02 Jan 2027',
-    priority: 'Low',
-    status: 'Scheduled',
-    technician: 'Sanjay Nair',
-  },
-];
+const formatDate = (date) => {
+  if (!date) return '—';
+
+  return new Date(date).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+const getPriorityLabel = (priority) =>
+  priority.charAt(0) + priority.slice(1).toLowerCase();
+
+const getStatusLabel = (status) => {
+  const labels = {
+    SCHEDULED: 'Scheduled',
+    IN_PROGRESS: 'In Progress',
+    COMPLETED: 'Completed',
+    CANCELLED: 'Cancelled',
+  };
+
+  return labels[status] || status;
+};
 
 const getStatusClass = (status) => {
   switch (status) {
-    case 'Overdue':
-      return 'overdue';
     case 'In Progress':
       return 'in-progress';
     case 'Completed':
@@ -91,19 +50,46 @@ const getStatusClass = (status) => {
 };
 
 function MaintenanceOverview() {
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
 
+  useEffect(() => {
+    const fetchMaintenance = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const data = await api.getMaintenance();
+
+        setRecords(data.map((record) => ({
+          id: `MNT-${String(record.id).padStart(4, '0')}`,
+          vehicle: record.vehicleCode || `Vehicle #${record.vehicleId}`,
+          task: record.reason,
+          date: formatDate(record.reportedAt),
+          priority: getPriorityLabel(record.priority),
+          status: getStatusLabel(record.status),
+        })));
+      } catch (err) {
+        setError(err.message || 'Failed to load maintenance records.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMaintenance();
+  }, []);
+
   const filteredRecords = useMemo(() => {
-    return MAINTENANCE_RECORDS.filter((record) => {
+    return records.filter((record) => {
       const searchMatch = [
         record.id,
         record.vehicle,
-        record.model,
         record.task,
-        record.technician,
       ].some((value) =>
         value.toLowerCase().includes(searchTerm.toLowerCase())
       );
@@ -116,7 +102,7 @@ function MaintenanceOverview() {
 
       return searchMatch && statusMatch && priorityMatch;
     });
-  }, [searchTerm, statusFilter, priorityFilter]);
+  }, [records, searchTerm, statusFilter, priorityFilter]);
 
   const recordsPerPage = 5;
   const totalPages = Math.max(
@@ -134,29 +120,29 @@ function MaintenanceOverview() {
   const summaryCards = [
     {
       label: 'Scheduled',
-      value: 8,
+      value: records.filter((r) => r.status === 'Scheduled').length,
       detail: 'Upcoming maintenance',
       icon: CalendarDays,
       color: 'blue',
     },
     {
       label: 'In Progress',
-      value: 3,
+      value: records.filter((r) => r.status === 'In Progress').length,
       detail: 'Currently being serviced',
       icon: Wrench,
       color: 'green',
     },
     {
       label: 'Overdue',
-      value: 2,
-      detail: 'Requires immediate attention',
+      value: '—',
+      detail: 'Schedule dates unavailable',
       icon: AlertTriangle,
       color: 'red',
     },
     {
       label: 'Completed',
-      value: 24,
-      detail: 'Maintenance this month',
+      value: records.filter((r) => r.status === 'Completed').length,
+      detail: 'Completed maintenance',
       icon: CheckCircle2,
       color: 'purple',
     },
@@ -275,80 +261,83 @@ function MaintenanceOverview() {
                 <th>RECORD ID</th>
                 <th>VEHICLE</th>
                 <th>MAINTENANCE TASK</th>
-                <th>SCHEDULED DATE</th>
+                <th>REPORTED DATE</th>
                 <th>PRIORITY</th>
                 <th>STATUS</th>
-                <th>TECHNICIAN</th>
+                <th>RECORD INFO</th>
               </tr>
             </thead>
 
             <tbody>
-              {paginatedRecords.map((record) => (
-                <tr key={record.id}>
-                  <td>
-                    <span className="maintenance-record-id">
-                      {record.id}
-                    </span>
-                  </td>
+                {loading ? (
+                    <tr>
+                    <td colSpan="7" className="maintenance-empty">
+                        Loading maintenance records...
+                    </td>
+                    </tr>
+                ) : error ? (
+                    <tr>
+                    <td colSpan="7" className="maintenance-empty">
+                        {error}
+                    </td>
+                    </tr>
+                ) : (
+                    <>
+                    {paginatedRecords.map((record) => (
+                        <tr key={record.id}>
+                        <td>
+                            <span className="maintenance-record-id">{record.id}</span>
+                        </td>
 
-                  <td>
-                    <div className="maintenance-vehicle">
-                      <span className="maintenance-vehicle-id">
-                        {record.vehicle}
-                      </span>
-                      <span className="maintenance-vehicle-model">
-                        {record.model}
-                      </span>
-                    </div>
-                  </td>
+                        <td>
+                            <div className="maintenance-vehicle">
+                            <span className="maintenance-vehicle-id">
+                                {record.vehicle}
+                            </span>
+                            </div>
+                        </td>
 
-                  <td>
-                    <span className="maintenance-task">
-                      {record.task}
-                    </span>
-                  </td>
+                        <td>
+                            <span className="maintenance-task">{record.task}</span>
+                        </td>
 
-                  <td>
-                    <span className="maintenance-date">
-                      <CalendarDays size={14} />
-                      {record.date}
-                    </span>
-                  </td>
+                        <td>
+                            <span className="maintenance-date">
+                            <CalendarDays size={14} />
+                            {record.date}
+                            </span>
+                        </td>
 
-                  <td>
-                    <span
-                      className={`maintenance-priority ${record.priority.toLowerCase()}`}
-                    >
-                      <span></span>
-                      {record.priority}
-                    </span>
-                  </td>
+                        <td>
+                            <span className={`maintenance-priority ${record.priority.toLowerCase()}`}>
+                            <span></span>
+                            {record.priority}
+                            </span>
+                        </td>
 
-                  <td>
-                    <span
-                      className={`maintenance-status ${getStatusClass(record.status)}`}
-                    >
-                      {record.status}
-                    </span>
-                  </td>
+                        <td>
+                            <span className={`maintenance-status ${getStatusClass(record.status)}`}>
+                            {record.status}
+                            </span>
+                        </td>
 
-                  <td>
-                    <span className="maintenance-technician">
-                      {record.technician}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+                        <td>
+                            <span className="maintenance-technician">—</span>
+                        </td>
+                        </tr>
+                    ))}
 
-              {paginatedRecords.length === 0 && (
-                <tr>
-                  <td colSpan="7" className="maintenance-empty">
-                    <Clock3 size={22} />
-                    <span>No maintenance records found.</span>
-                    <small>Try changing your search or filters.</small>
-                  </td>
-                </tr>
-              )}
+                    {paginatedRecords.length === 0 && (
+                        <tr>
+                        <td colSpan="7" className="maintenance-empty">
+                            <Clock3 size={22} />
+                            <span>No maintenance records found.</span>
+                            <small>Try changing your search or filters.</small>
+                        </td>
+                        </tr>
+                    )}
+                    </>
+                )}
             </tbody>
           </table>
         </div>

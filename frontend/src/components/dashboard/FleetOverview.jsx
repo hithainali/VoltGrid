@@ -11,75 +11,71 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
 import './FleetOverview.css';
 
-const VEHICLES = [
-  {
-    id: 'VG-104',
-    model: 'Tata Ace EV',
-    type: 'Light Commercial',
-    status: 'Active',
-    battery: 86,
-    location: 'Kozhikode Central',
-    updated: '2 min ago',
-  },
-  {
-    id: 'VG-087',
-    model: 'Mahindra Zor Grand',
-    type: 'Electric 3-Wheeler',
-    status: 'Charging',
-    battery: 64,
-    location: 'Warehouse North',
-    updated: '8 min ago',
-  },
-  {
-    id: 'VG-092',
-    model: 'Tata Ace EV',
-    type: 'Light Commercial',
-    status: 'Low Battery',
-    battery: 12,
-    location: 'Kallai Road',
-    updated: '5 min ago',
-  },
-  {
-    id: 'VG-116',
-    model: 'Piaggio Ape E-Xtra',
-    type: 'Electric 3-Wheeler',
-    status: 'Active',
-    battery: 92,
-    location: 'Feroke',
-    updated: '14 min ago',
-  },
-  {
-    id: 'VG-031',
-    model: 'Euler HiLoad EV',
-    type: 'Heavy Commercial',
-    status: 'Maintenance',
-    battery: 38,
-    location: 'Service Bay 02',
-    updated: '1 hour ago',
-  },
-];
-
 function FleetOverview() {
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
 
   const filters = ['All', 'Active', 'Charging', 'Maintenance'];
 
-  const filteredVehicles = VEHICLES.filter((vehicle) => {
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchVehicles() {
+      try {
+        setLoading(true);
+        setError('');
+
+        const data = await api.getVehicles();
+
+        if (!Array.isArray(data)) {
+          throw new Error('Invalid vehicle data received from the server.');
+        }
+
+        if (isMounted) {
+          setVehicles(data);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || 'Unable to load vehicles.');
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchVehicles();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filteredVehicles = vehicles.filter((vehicle) => {
+    const vehicleCode = vehicle.vehicleCode || '';
+    const model = vehicle.model || '';
+    const location = vehicle.location || '';
+
     const matchesSearch =
-      vehicle.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.location.toLowerCase().includes(searchTerm.toLowerCase());
+      vehicleCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      model.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      location.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesFilter =
       activeFilter === 'All' ||
-      (activeFilter === 'Maintenance'
-        ? vehicle.status === 'Maintenance'
-        : vehicle.status === activeFilter);
+      (activeFilter === 'Active'
+        ? ['AVAILABLE', 'IN_USE'].includes(vehicle.status)
+        : vehicle.status === activeFilter.toUpperCase());
 
     return matchesSearch && matchesFilter;
   });
@@ -87,6 +83,7 @@ function FleetOverview() {
   const vehiclesPerPage = 4;
   const totalPages = Math.ceil(filteredVehicles.length / vehiclesPerPage);
   const startIndex = (currentPage - 1) * vehiclesPerPage;
+
   const displayedVehicles = filteredVehicles.slice(
     startIndex,
     startIndex + vehiclesPerPage
@@ -100,6 +97,26 @@ function FleetOverview() {
   const handleFilter = (filter) => {
     setActiveFilter(filter);
     setCurrentPage(1);
+  };
+
+  const getStatusLabel = (status) => {
+    const labels = {
+      AVAILABLE: 'Active',
+      IN_USE: 'In Use',
+      CHARGING: 'Charging',
+      MAINTENANCE: 'Maintenance',
+      OFFLINE: 'Offline',
+    };
+
+    return labels[status] || status || 'Unknown';
+  };
+
+  const getStatusClass = (status) => {
+    if (status === 'AVAILABLE' || status === 'IN_USE') {
+      return 'active';
+    }
+
+    return (status || '').toLowerCase().replace('_', '-');
   };
 
   return (
@@ -131,7 +148,7 @@ function FleetOverview() {
               >
                 {filter}
                 {filter === 'All' && (
-                  <span className="vg-filter-count">{VEHICLES.length}</span>
+                  <span className="vg-filter-count">{vehicles.length}</span>
                 )}
               </button>
             ))}
@@ -168,11 +185,28 @@ function FleetOverview() {
             </thead>
 
             <tbody>
-              {displayedVehicles.map((vehicle) => {
+              {loading && (
+                <tr>
+                  <td colSpan="6" className="vg-fleet-empty">
+                    Loading vehicles...
+                  </td>
+                </tr>
+              )}
+
+              {!loading && error && (
+                <tr>
+                  <td colSpan="6" className="vg-fleet-empty">
+                    {error}
+                  </td>
+                </tr>
+              )}
+
+              {!loading && !error && displayedVehicles.map((vehicle) => {
+                const battery = vehicle.batteryLevel;
                 const batteryClass =
-                  vehicle.battery <= 20
+                  battery <= 20
                     ? 'low'
-                    : vehicle.battery <= 40
+                    : battery <= 40
                       ? 'medium'
                       : 'good';
 
@@ -184,21 +218,21 @@ function FleetOverview() {
                           <Truck size={18} />
                         </div>
                         <div>
-                          <strong>{vehicle.id}</strong>
-                          <span>{vehicle.model}</span>
-                          <small>{vehicle.type}</small>
+                          <strong>{vehicle.vehicleCode}</strong>
+                          <span>{vehicle.model || '—'}</span>
+                          <small>—</small>
                         </div>
                       </div>
                     </td>
 
                     <td>
                       <span
-                        className={`vg-vehicle-status ${vehicle.status
-                          .toLowerCase()
-                          .replace(' ', '-')}`}
+                        className={`vg-vehicle-status ${getStatusClass(
+                          vehicle.status
+                        )}`}
                       >
                         <span className="vg-status-dot"></span>
-                        {vehicle.status}
+                        {getStatusLabel(vehicle.status)}
                       </span>
                     </td>
 
@@ -206,12 +240,12 @@ function FleetOverview() {
                       <div className="vg-battery-cell">
                         <div className="vg-battery-label">
                           <Battery size={15} />
-                          <strong>{vehicle.battery}%</strong>
+                          <strong>{battery}%</strong>
                         </div>
                         <div className="vg-battery-track">
                           <div
                             className={`vg-battery-fill ${batteryClass}`}
-                            style={{ width: `${vehicle.battery}%` }}
+                            style={{ width: `${battery}%` }}
                           ></div>
                         </div>
                       </div>
@@ -220,20 +254,18 @@ function FleetOverview() {
                     <td>
                       <div className="vg-location-cell">
                         <MapPin size={14} />
-                        {vehicle.location}
+                        {vehicle.location || '—'}
                       </div>
                     </td>
 
                     <td>
-                      <span className="vg-updated-time">
-                        {vehicle.updated}
-                      </span>
+                      <span className="vg-updated-time">—</span>
                     </td>
 
                     <td>
                       <button
                         className="vg-vehicle-menu"
-                        title={`Actions for ${vehicle.id}`}
+                        title={`Actions for ${vehicle.vehicleCode}`}
                       >
                         <MoreHorizontal size={18} />
                       </button>
@@ -242,7 +274,7 @@ function FleetOverview() {
                 );
               })}
 
-              {displayedVehicles.length === 0 && (
+              {!loading && !error && displayedVehicles.length === 0 && (
                 <tr>
                   <td colSpan="6" className="vg-fleet-empty">
                     No vehicles found. Try another search or filter.
@@ -255,13 +287,19 @@ function FleetOverview() {
 
         <div className="vg-fleet-pagination">
           <span>
-            Showing <strong>{filteredVehicles.length === 0 ? 0 : startIndex + 1}–{Math.min(startIndex + vehiclesPerPage, filteredVehicles.length)}</strong> of{' '}
-            <strong>{filteredVehicles.length}</strong> vehicles
+            Showing{' '}
+            <strong>
+              {filteredVehicles.length === 0 ? 0 : startIndex + 1}–{Math.min(
+                startIndex + vehiclesPerPage,
+                filteredVehicles.length
+              )}
+            </strong>{' '}
+            of <strong>{filteredVehicles.length}</strong> vehicles
           </span>
 
           <div className="vg-pagination-controls">
             <button
-              disabled={currentPage <= 1}
+              disabled={currentPage <= 1 || loading || !!error}
               onClick={() => setCurrentPage((page) => page - 1)}
               title="Previous page"
             >
@@ -271,7 +309,9 @@ function FleetOverview() {
             <span>{currentPage} / {Math.max(totalPages, 1)}</span>
 
             <button
-              disabled={currentPage >= totalPages}
+              disabled={
+                currentPage >= totalPages || loading || !!error
+              }
               onClick={() => setCurrentPage((page) => page + 1)}
               title="Next page"
             >

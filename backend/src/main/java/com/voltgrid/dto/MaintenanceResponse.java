@@ -1,4 +1,3 @@
-
 package com.voltgrid.dto;
 
 import com.voltgrid.maintenance.MaintenancePriority;
@@ -14,6 +13,7 @@ public record MaintenanceResponse(
         MaintenancePriority priority,
         MaintenanceStatus status,
         LocalDateTime reportedAt,
+        LocalDateTime scheduledAt,
         LocalDateTime startedAt,
         LocalDateTime completedAt
 ) {}

@@ -15,5 +15,9 @@ export const api = {
   getVehicles: () => request("/vehicles"),
   getInventory: () => request("/inventory"),
   getOrders: () => request("/orders"),
+  getDeliveryOrders: () => request("/delivery-orders"),
   getMaintenance: () => request("/maintenance"),
+
+  getEnergyAnalytics: (days = 7) =>
+    request(`/energy/sessions/analytics?days=${days}`),
 };

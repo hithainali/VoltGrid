@@ -67,7 +67,8 @@ class MaintenanceServiceTest {
         MaintenanceRequest request = new MaintenanceRequest(
                 1L,
                 "Battery overheating",
-                MaintenancePriority.HIGH
+                MaintenancePriority.HIGH,
+                null
         );
 
         MaintenanceResponse response =
@@ -100,7 +101,8 @@ class MaintenanceServiceTest {
         MaintenanceRequest request = new MaintenanceRequest(
                 1L,
                 "Battery overheating",
-                MaintenancePriority.HIGH
+                MaintenancePriority.HIGH,
+                null
         );
 
         assertThrows(

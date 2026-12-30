@@ -6,6 +6,8 @@ import com.voltgrid.maintenance.MaintenancePriority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDateTime;
+
 public record MaintenanceRequest(
 
         @NotNull
@@ -15,6 +17,8 @@ public record MaintenanceRequest(
         String reason,
 
         @NotNull
-        MaintenancePriority priority
+        MaintenancePriority priority,
+
+        LocalDateTime scheduledAt
 
 ) {}

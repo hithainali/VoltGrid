@@ -1,66 +1,78 @@
 
+import { useEffect, useState } from 'react';
+
 import {
   CalendarDays,
   Clock3,
   Wrench,
   ArrowRight,
-  MapPin,
 } from 'lucide-react';
+
+import { api } from '../../services/api';
 
 import './UpcomingMaintenance.css';
 
-const UPCOMING_TASKS = [
-  {
-    id: 'MNT-2042',
-    vehicle: 'VG-087',
-    model: 'Mahindra Zor Grand',
-    task: 'Battery Health Check',
-    date: '30',
-    month: 'DEC',
-    day: 'Wednesday',
-    time: '09:00 AM',
-    location: 'Warehouse North',
-    priority: 'Medium',
-  },
-  {
-    id: 'MNT-2043',
-    vehicle: 'VG-104',
-    model: 'Tata Ace EV',
-    task: 'Tyre Replacement',
-    date: '30',
-    month: 'DEC',
-    day: 'Wednesday',
-    time: '11:30 AM',
-    location: 'Kozhikode Central',
-    priority: 'High',
-  },
-  {
-    id: 'MNT-2044',
-    vehicle: 'VG-116',
-    model: 'Piaggio Ape E-Xtra',
-    task: 'Routine Maintenance',
-    date: '31',
-    month: 'DEC',
-    day: 'Thursday',
-    time: '10:00 AM',
-    location: 'Service Bay 02',
-    priority: 'Low',
-  },
-  {
-    id: 'MNT-2046',
-    vehicle: 'VG-087',
-    model: 'Mahindra Zor Grand',
-    task: 'Charging Port Inspection',
-    date: '02',
-    month: 'JAN',
-    day: 'Saturday',
-    time: '02:00 PM',
-    location: 'Warehouse North',
-    priority: 'Low',
-  },
-];
+function formatSchedule(scheduledAt) {
+  const date = new Date(scheduledAt);
+
+  return {
+    date: date.toLocaleDateString('en-IN', { day: '2-digit' }),
+    month: date.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase(),
+    day: date.toLocaleDateString('en-IN', { weekday: 'long' }),
+    time: date.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }),
+  };
+}
 
 function UpcomingMaintenance() {
+  const [maintenance, setMaintenance] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function fetchMaintenance() {
+      try {
+        const data = await api.getMaintenance();
+        setMaintenance(data);
+      } catch{
+        setError('Unable to load scheduled maintenance.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchMaintenance();
+  }, []);
+
+  const now = new Date();
+  const nextSevenDays = new Date(now);
+  nextSevenDays.setDate(nextSevenDays.getDate() + 7);
+
+  const upcomingTasks = maintenance
+    .filter((item) => {
+      if (item.status !== 'SCHEDULED' || !item.scheduledAt) {
+        return false;
+      }
+
+      const scheduledDate = new Date(item.scheduledAt);
+
+      return scheduledDate >= now && scheduledDate <= nextSevenDays;
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.scheduledAt) - new Date(b.scheduledAt)
+    )
+    .map((item) => ({
+      id: `MNT-${String(item.id).padStart(4, '0')}`,
+      vehicle: item.vehicleCode || `Vehicle #${item.vehicleId}`,
+      task: item.reason,
+      priority: item.priority,
+      ...formatSchedule(item.scheduledAt),
+    }));
+
   return (
     <section className="upcoming-maintenance-section">
       <div className="upcoming-maintenance-heading">
@@ -74,7 +86,7 @@ function UpcomingMaintenance() {
 
         <div className="upcoming-maintenance-count">
           <CalendarDays size={15} />
-          {UPCOMING_TASKS.length} Upcoming Tasks
+          {upcomingTasks.length} Upcoming Tasks
         </div>
       </div>
 
@@ -91,55 +103,62 @@ function UpcomingMaintenance() {
         </div>
 
         <div className="upcoming-maintenance-list">
-          {UPCOMING_TASKS.map((item, index) => (
-            <div className="upcoming-maintenance-item" key={item.id}>
-              <div className="upcoming-date-column">
-                <div className="upcoming-date-box">
-                  <span>{item.date}</span>
-                  <small>{item.month}</small>
-                </div>
-                {index !== UPCOMING_TASKS.length - 1 && (
-                  <div className="upcoming-timeline-line"></div>
-                )}
-              </div>
-
-              <div className="upcoming-task-content">
-                <div className="upcoming-task-main">
-                  <div>
-                    <div className="upcoming-task-title-row">
-                      <h4>{item.task}</h4>
-                      <span
-                        className={`upcoming-priority ${item.priority.toLowerCase()}`}
-                      >
-                        {item.priority}
-                      </span>
-                    </div>
-
-                    <div className="upcoming-vehicle-details">
-                      <span>{item.vehicle}</span>
-                      <span className="upcoming-vehicle-model">
-                        {item.model}
-                      </span>
-                    </div>
+          {loading ? (
+            <div className="upcoming-maintenance-item">
+              Loading scheduled maintenance...
+            </div>
+          ) : error ? (
+            <div className="upcoming-maintenance-item">
+              {error}
+            </div>
+          ) : upcomingTasks.length === 0 ? (
+            <div className="upcoming-maintenance-item">
+              No scheduled maintenance in the next 7 days.
+            </div>
+          ) : (
+            upcomingTasks.map((item, index) => (
+              <div className="upcoming-maintenance-item" key={item.id}>
+                <div className="upcoming-date-column">
+                  <div className="upcoming-date-box">
+                    <span>{item.date}</span>
+                    <small>{item.month}</small>
                   </div>
 
-                  <span className="upcoming-task-id">{item.id}</span>
+                  {index !== upcomingTasks.length - 1 && (
+                    <div className="upcoming-timeline-line"></div>
+                  )}
                 </div>
 
-                <div className="upcoming-task-meta">
-                  <span>
-                    <Clock3 size={13} />
-                    {item.day}, {item.time}
-                  </span>
+                <div className="upcoming-task-content">
+                  <div className="upcoming-task-main">
+                    <div>
+                      <div className="upcoming-task-title-row">
+                        <h4>{item.task}</h4>
+                        <span
+                          className={`upcoming-priority ${item.priority.toLowerCase()}`}
+                        >
+                          {item.priority}
+                        </span>
+                      </div>
 
-                  <span>
-                    <MapPin size={13} />
-                    {item.location}
-                  </span>
+                      <div className="upcoming-vehicle-details">
+                        <span>{item.vehicle}</span>
+                      </div>
+                    </div>
+
+                    <span className="upcoming-task-id">{item.id}</span>
+                  </div>
+
+                  <div className="upcoming-task-meta">
+                    <span>
+                      <Clock3 size={13} />
+                      {item.day}, {item.time}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
         <div className="upcoming-maintenance-footer">

@@ -62,6 +62,7 @@ public class MaintenanceService {
         record.setPriority(request.priority());
         record.setStatus(MaintenanceStatus.SCHEDULED);
         record.setReportedAt(LocalDateTime.now());
+        record.setScheduledAt(request.scheduledAt());
 
         MaintenanceRecord savedRecord =
                 maintenanceRepository.save(record);
@@ -176,6 +177,7 @@ public class MaintenanceService {
                 record.getPriority(),
                 record.getStatus(),
                 record.getReportedAt(),
+                record.getScheduledAt(),
                 record.getStartedAt(),
                 record.getCompletedAt()
         );

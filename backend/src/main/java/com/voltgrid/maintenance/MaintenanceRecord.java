@@ -38,6 +38,8 @@ public class MaintenanceRecord {
     @Column(nullable = false)
     private LocalDateTime reportedAt;
 
+    private LocalDateTime scheduledAt;
+
     private LocalDateTime startedAt;
 
     private LocalDateTime completedAt;
@@ -87,6 +89,14 @@ public class MaintenanceRecord {
 
     public void setReportedAt(LocalDateTime reportedAt) {
         this.reportedAt = reportedAt;
+    }
+
+    public LocalDateTime getScheduledAt() {
+        return scheduledAt;
+    }
+
+    public void setScheduledAt(LocalDateTime scheduledAt) {
+        this.scheduledAt = scheduledAt;
     }
 
     public LocalDateTime getStartedAt() {

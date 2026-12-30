@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ShoppingCart,
   Clock3,
@@ -12,83 +11,15 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
+import { api } from '../services/api';
 import './OrdersPage.css';
-
-const ORDERS = [
-  {
-    id: 'ORD-2026-001',
-    customer: 'Malabar Traders',
-    date: '24 Dec 2026',
-    delivery: '30 Dec 2026',
-    items: 4,
-    amount: 48500,
-    vehicle: 'VG-104',
-    status: 'In Transit',
-  },
-  {
-    id: 'ORD-2026-002',
-    customer: 'Calicut Distributors',
-    date: '25 Dec 2026',
-    delivery: '31 Dec 2026',
-    items: 2,
-    amount: 27200,
-    vehicle: 'VG-116',
-    status: 'Pending',
-  },
-  {
-    id: 'ORD-2026-003',
-    customer: 'Kerala Auto Parts',
-    date: '23 Dec 2026',
-    delivery: '27 Dec 2026',
-    items: 6,
-    amount: 63400,
-    vehicle: 'VG-087',
-    status: 'Delivered',
-  },
-  {
-    id: 'ORD-2026-004',
-    customer: 'North Kerala Supplies',
-    date: '26 Dec 2026',
-    delivery: '01 Jan 2027',
-    items: 3,
-    amount: 35600,
-    vehicle: 'Not Assigned',
-    status: 'Pending',
-  },
-  {
-    id: 'ORD-2026-005',
-    customer: 'Green Mobility Store',
-    date: '22 Dec 2026',
-    delivery: '28 Dec 2026',
-    items: 5,
-    amount: 71800,
-    vehicle: 'VG-031',
-    status: 'Delivered',
-  },
-  {
-    id: 'ORD-2026-006',
-    customer: 'City Motors Kozhikode',
-    date: '27 Dec 2026',
-    delivery: '02 Jan 2027',
-    items: 2,
-    amount: 19800,
-    vehicle: 'VG-092',
-    status: 'In Transit',
-  },
-];
-
-const ORDER_STATS = [
-  { label: 'Total Orders', value: '1,284', icon: ShoppingCart },
-  { label: 'Pending', value: '42', icon: Clock3 },
-  { label: 'In Transit', value: '86', icon: Truck },
-  { label: 'Delivered', value: '1,156', icon: CheckCircle2 },
-];
 
 const STATUS_FILTERS = [
   'All Orders',
   'Pending',
   'In Transit',
   'Delivered',
+  'Cancelled',
 ];
 
 function OrdersPage() {
@@ -97,10 +28,79 @@ function OrdersPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.getDeliveryOrders()
+      .then((data) => {
+        const mappedOrders = data.map((order) => ({
+          id: order.orderNumber,
+          customer: order.customerName,
+          date: new Date(order.createdAt).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          }),
+          delivery: order.requestedDeliveryDate
+            ? new Date(`${order.requestedDeliveryDate}T00:00:00`)
+                .toLocaleDateString('en-GB', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })
+            : '—',
+          items: order.itemCount,
+          amount: Number(order.totalAmount),
+          vehicle: order.assignedVehicle || 'Not Assigned',
+          status: {
+            PENDING: 'Pending',
+            CONFIRMED: 'Pending',
+            ASSIGNED: 'Pending',
+            IN_TRANSIT: 'In Transit',
+            DELIVERED: 'Delivered',
+            CANCELLED: 'Cancelled',
+          }[order.status] || 'Pending',
+        }));
+
+        setOrders(mappedOrders);
+      })
+      .catch(() => {
+        setError('Unable to load delivery orders.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  const orderStats = useMemo(() => [
+    {
+      label: 'Total Orders',
+      value: orders.length,
+      icon: ShoppingCart,
+    },
+    {
+      label: 'Pending',
+      value: orders.filter((order) => order.status === 'Pending').length,
+      icon: Clock3,
+    },
+    {
+      label: 'In Transit',
+      value: orders.filter((order) => order.status === 'In Transit').length,
+      icon: Truck,
+    },
+    {
+      label: 'Delivered',
+      value: orders.filter((order) => order.status === 'Delivered').length,
+      icon: CheckCircle2,
+    },
+  ], [orders]);
+
   const filteredOrders = useMemo(() => {
     const query = search.toLowerCase().trim();
 
-    return ORDERS.filter((order) => {
+    return orders.filter((order) => {
       const matchesSearch = [
         order.id,
         order.customer,
@@ -114,7 +114,7 @@ function OrdersPage() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [search, activeFilter]);
+  }, [orders, search, activeFilter]);
 
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
 
@@ -168,14 +168,14 @@ function OrdersPage() {
       </div>
 
       <div className="vg-order-stats">
-        {ORDER_STATS.map(({ label, value, icon: Icon }) => (
+        {orderStats.map(({ label, value, icon: Icon }) => (
           <div className="vg-order-stat-card" key={label}>
             <div className="vg-order-stat-icon">
               <Icon size={19} strokeWidth={1.8} />
             </div>
             <div>
               <span>{label}</span>
-              <strong>{value}</strong>
+              <strong>{loading ? '—' : value}</strong>
             </div>
           </div>
         ))}
@@ -230,7 +230,19 @@ function OrdersPage() {
             </thead>
 
             <tbody>
-              {paginatedOrders.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan="8" className="vg-orders-no-results">
+                    Loading orders...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="8" className="vg-orders-no-results">
+                    {error}
+                  </td>
+                </tr>
+              ) : paginatedOrders.length > 0 ? (
                 paginatedOrders.map((order) => (
                   <tr key={order.id}>
                     <td>

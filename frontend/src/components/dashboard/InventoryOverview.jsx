@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Package,
   Search,
@@ -13,84 +13,20 @@ import {
   CircleDollarSign,
 } from 'lucide-react';
 
+import { api } from '../../services/api';
 import './InventoryOverview.css';
 
-const INVENTORY_ITEMS = [
-  {
-    id: 1,
-    sku: 'BAT-001',
-    name: 'Lithium Battery Pack',
-    category: 'Battery',
-    quantity: 142,
-    reorderLevel: 40,
-    unit: 'units',
-    value: 18500,
-    location: 'Warehouse A',
-  },
-  {
-    id: 2,
-    sku: 'BRK-024',
-    name: 'Brake Pad Assembly',
-    category: 'Spare Parts',
-    quantity: 8,
-    reorderLevel: 20,
-    unit: 'sets',
-    value: 2400,
-    location: 'Warehouse B',
-  },
-  {
-    id: 3,
-    sku: 'MTR-012',
-    name: 'Electric Motor Controller',
-    category: 'Electrical',
-    quantity: 56,
-    reorderLevel: 15,
-    unit: 'units',
-    value: 12800,
-    location: 'Warehouse A',
-  },
-  {
-    id: 4,
-    sku: 'TYR-018',
-    name: 'Commercial EV Tyre',
-    category: 'Spare Parts',
-    quantity: 0,
-    reorderLevel: 12,
-    unit: 'pieces',
-    value: 3200,
-    location: 'Warehouse C',
-  },
-  {
-    id: 5,
-    sku: 'CHG-006',
-    name: 'Portable EV Charger',
-    category: 'Electrical',
-    quantity: 34,
-    reorderLevel: 10,
-    unit: 'units',
-    value: 9500,
-    location: 'Warehouse A',
-  },
-  {
-    id: 6,
-    sku: 'LGT-009',
-    name: 'LED Headlight Assembly',
-    category: 'Accessories',
-    quantity: 18,
-    reorderLevel: 25,
-    unit: 'sets',
-    value: 1800,
-    location: 'Warehouse B',
-  },
-];
-
 function getStockStatus(item) {
-  if (item.quantity === 0) return 'Out of Stock';
-  if (item.quantity <= item.reorderLevel) return 'Low Stock';
+  if (item.availableQuantity === 0) return 'Out of Stock';
+  if (item.lowStock) return 'Low Stock';
   return 'In Stock';
 }
 
 function InventoryOverview() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeStatus, setActiveStatus] = useState('All');
@@ -99,17 +35,57 @@ function InventoryOverview() {
   const categories = ['All', 'Battery', 'Spare Parts', 'Electrical', 'Accessories'];
   const statuses = ['All', 'In Stock', 'Low Stock', 'Out of Stock'];
 
-  const filteredItems = INVENTORY_ITEMS.filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.location.toLowerCase().includes(searchTerm.toLowerCase());
+  useEffect(() => {
+    let isMounted = true;
 
-    const matchesCategory =
-      activeCategory === 'All' || item.category === activeCategory;
+    async function fetchInventory() {
+      try {
+        setLoading(true);
+        setError('');
+
+        const data = await api.getInventory();
+
+        if (!Array.isArray(data)) {
+          throw new Error('Invalid inventory data received from the server.');
+        }
+
+        if (isMounted) {
+          setItems(data);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || 'Unable to load inventory.');
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchInventory();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filteredItems = items.filter((item) => {
+    const name = item.name || '';
+    const sku = item.sku || '';
+    const location = item.warehouseLocation || '';
+
+    const matchesSearch =
+      name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      location.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // Category is not currently provided by the backend.
+    const matchesCategory = activeCategory === 'All';
 
     const matchesStatus =
-      activeStatus === 'All' || getStockStatus(item) === activeStatus;
+      activeStatus === 'All' ||
+      getStockStatus(item) === activeStatus;
 
     return matchesSearch && matchesCategory && matchesStatus;
   });
@@ -117,35 +93,24 @@ function InventoryOverview() {
   const itemsPerPage = 5;
   const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
+
   const displayedItems = filteredItems.slice(
     startIndex,
     startIndex + itemsPerPage
   );
 
-  const totalUnits = INVENTORY_ITEMS.reduce(
-    (total, item) => total + item.quantity,
+  const totalUnits = items.reduce(
+    (total, item) => total + item.quantityOnHand,
     0
   );
 
-  const lowStockCount = INVENTORY_ITEMS.filter(
-    (item) => getStockStatus(item) === 'Low Stock'
+  const lowStockCount = items.filter(
+    (item) => item.lowStock
   ).length;
 
-  const outOfStockCount = INVENTORY_ITEMS.filter(
-    (item) => getStockStatus(item) === 'Out of Stock'
+  const outOfStockCount = items.filter(
+    (item) => item.availableQuantity === 0
   ).length;
-
-  const totalValue = INVENTORY_ITEMS.reduce(
-    (total, item) => total + item.quantity * item.value,
-    0
-  );
-
-  const formatCurrency = (value) =>
-    new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0,
-    }).format(value);
 
   const handleSearch = (value) => {
     setSearchTerm(value);
@@ -196,8 +161,8 @@ function InventoryOverview() {
           </div>
           <div>
             <span>Stock Value</span>
-            <strong>{formatCurrency(totalValue)}</strong>
-            <small>Estimated inventory value</small>
+            <strong>—</strong>
+            <small>Unit prices not available</small>
           </div>
         </div>
 
@@ -229,7 +194,7 @@ function InventoryOverview() {
           <div className="vg-inventory-toolbar-top">
             <div>
               <h3>Inventory Items</h3>
-              <span>{filteredItems.length} items found</span>
+              <span>{loading ? 'Loading...' : `${filteredItems.length} items found`}</span>
             </div>
 
             <div className="vg-inventory-tools">
@@ -260,6 +225,12 @@ function InventoryOverview() {
                   key={category}
                   className={activeCategory === category ? 'active' : ''}
                   onClick={() => handleCategory(category)}
+                  disabled={category !== 'All'}
+                  title={
+                    category !== 'All'
+                      ? 'Category information is not available from the backend yet'
+                      : ''
+                  }
                 >
                   {category}
                 </button>
@@ -296,7 +267,23 @@ function InventoryOverview() {
             </thead>
 
             <tbody>
-              {displayedItems.map((item) => {
+              {loading && (
+                <tr>
+                  <td colSpan="7" className="vg-inventory-empty">
+                    Loading inventory...
+                  </td>
+                </tr>
+              )}
+
+              {!loading && error && (
+                <tr>
+                  <td colSpan="7" className="vg-inventory-empty">
+                    {error}
+                  </td>
+                </tr>
+              )}
+
+              {!loading && !error && displayedItems.map((item) => {
                 const status = getStockStatus(item);
 
                 return (
@@ -314,15 +301,13 @@ function InventoryOverview() {
                     </td>
 
                     <td>
-                      <span className="vg-inventory-category">
-                        {item.category}
-                      </span>
+                      <span className="vg-inventory-category">—</span>
                     </td>
 
                     <td>
                       <div className="vg-stock-quantity">
-                        <strong>{item.quantity}</strong>
-                        <span>{item.unit}</span>
+                        <strong>{item.availableQuantity}</strong>
+                        <span>units</span>
                       </div>
                       <span className="vg-reorder-level">
                         Reorder at {item.reorderLevel}
@@ -341,14 +326,12 @@ function InventoryOverview() {
                     </td>
 
                     <td>
-                      <strong className="vg-inventory-value">
-                        {formatCurrency(item.value)}
-                      </strong>
+                      <strong className="vg-inventory-value">—</strong>
                     </td>
 
                     <td>
                       <span className="vg-inventory-location">
-                        {item.location}
+                        {item.warehouseLocation || '—'}
                       </span>
                     </td>
 
@@ -364,7 +347,7 @@ function InventoryOverview() {
                 );
               })}
 
-              {displayedItems.length === 0 && (
+              {!loading && !error && displayedItems.length === 0 && (
                 <tr>
                   <td colSpan="7" className="vg-inventory-empty">
                     No inventory items found. Try changing your filters.
@@ -387,7 +370,7 @@ function InventoryOverview() {
 
           <div className="vg-inventory-pagination-controls">
             <button
-              disabled={currentPage <= 1}
+              disabled={currentPage <= 1 || loading || !!error}
               onClick={() => setCurrentPage((page) => page - 1)}
               title="Previous page"
             >
@@ -399,7 +382,7 @@ function InventoryOverview() {
             </span>
 
             <button
-              disabled={currentPage >= totalPages}
+              disabled={currentPage >= totalPages || loading || !!error}
               onClick={() => setCurrentPage((page) => page + 1)}
               title="Next page"
             >
